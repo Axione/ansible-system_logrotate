@@ -1,0 +1,47 @@
+---
+- name: Prepare
+  hosts: all
+  gather_facts: true
+  gather_subset: ['!all']
+
+  pre_tasks:
+    - name: Update apt cache.
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 600
+      register: apt_update
+      until: apt_update is succeeded
+      retries: 3
+      delay: 10
+      when: ansible_facts.os_family == 'Debian'
+
+    - name: Create a log directory writable by its group
+      ansible.builtin.file:
+        path: /var/log/molecule_pkg
+        state: directory
+        owner: nobody
+        group: games
+        mode: "0770"
+
+    - name: Create a log
+      ansible.builtin.copy:
+        dest: /var/log/molecule_pkg/test.log
+        content: "test"
+        owner: nobody
+        group: games
+        mode: "0640"
+
+    - name: Create the logrotate.d directory
+      ansible.builtin.file:
+        path: /etc/logrotate.d
+        state: directory
+        mode: "0755"
+
+    - name: Create the file of a package without su
+      ansible.builtin.copy:
+        dest: /etc/logrotate.d/molecule_pkg
+        content: |
+          /var/log/molecule_pkg/*.log {
+            weekly
+          }
+        mode: "0644"

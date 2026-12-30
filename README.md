@@ -92,6 +92,8 @@ No internal-only variables — vars/main.yml does not exist in this role.
 >
 > Both the global config and each logrotate.d file are validated with `logrotate -d` (dry-run/debug mode) before being written — a syntax error is rejected by Ansible instead of silently producing a broken rotation rule.
 >
+> The logrotate.d files are written before the global config: its validation also reads /etc/logrotate.d, and a file shipped by a package can make it fail until the role replaces it.
+>
 > logrotate_execute no longer forces a rotation on every single run: it now only triggers (via the 'Force logrotate run' handler) when the default config or an app-specific logrotate.d file actually changed during this execution — a no-op run never forces rotation anymore. Without logrotate_execute, logrotate still runs on its own regular schedule (cron/systemd timer) outside of Ansible.
 >
 > logrotate_var_log_perms_update was previously applied unconditionally (no guard variable) and could overwrite a custom /var/log ownership/permission setup managed outside this role — now opt-in, default false.

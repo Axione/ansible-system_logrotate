@@ -17,20 +17,8 @@
   when: not __logrotate_bin.stat.exists
   tags: [logrotate_package]
 
-- name: "Change default config"
-  ansible.builtin.template:
-    src: logrotate.conf.j2
-    dest: "/etc/logrotate.conf"
-    owner: root
-    group: root
-    mode: "0644"
-    validate: "logrotate -d %s"
-  when:
-    - logrotate_default_conf is defined
-    - logrotate_default_conf | length > 0
-  notify: Force logrotate run
-  tags: [logrotate_config]
-
+# Before the default config: its validation also reads /etc/logrotate.d, where a file of a package can be refused until it is
+# replaced (sssd-common of Ubuntu 26: no "su" for a directory writable by its group)
 - name: "Setup logrotate.d files"
   ansible.builtin.template:
     src: logrotate.d.j2
@@ -47,6 +35,20 @@
     - logrotate_apps_conf | length > 0
   notify: Force logrotate run
   tags: [logrotate_apps]
+
+- name: "Change default config"
+  ansible.builtin.template:
+    src: logrotate.conf.j2
+    dest: "/etc/logrotate.conf"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "logrotate -d %s"
+  when:
+    - logrotate_default_conf is defined
+    - logrotate_default_conf | length > 0
+  notify: Force logrotate run
+  tags: [logrotate_config]
 
 - name: Ensure /var/log has correct permissions and ownership
   ansible.builtin.file:

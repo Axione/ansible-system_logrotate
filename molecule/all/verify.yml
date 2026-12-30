@@ -16,7 +16,7 @@
               - "'logrotate' in ansible_facts.packages"
 
     - name: Check logrotate can use the configuration
-      ansible.builtin.command: logrotate -d /etc/logrotate.d/molecule
+      ansible.builtin.command: logrotate -d /etc/logrotate.conf
       register: __check
       changed_when: false
       # A missing state file is normal before the first rotation
