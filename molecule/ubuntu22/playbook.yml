@@ -17,6 +17,7 @@
       ansible.builtin.include_role:
         name: ansible-system_logrotate
       vars:
+        logrotate_var_log_perms_update: true
         logrotate_default_conf: |
           weekly
           rotate 4

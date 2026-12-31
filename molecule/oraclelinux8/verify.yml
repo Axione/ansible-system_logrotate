@@ -21,3 +21,13 @@
       changed_when: false
       # A missing state file is normal before the first rotation
       failed_when: "__check.rc != 0 or __check.stderr is search('error: (?!error opening state file)')"
+
+    - name: Rotate the logs
+      ansible.builtin.command: logrotate -f /etc/logrotate.conf
+      changed_when: false
+
+    - name: Check the log is rotated
+      ansible.builtin.stat:
+        path: /var/log/molecule.log.1
+      register: __rotated
+      failed_when: not __rotated.stat.exists

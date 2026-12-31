@@ -26,7 +26,11 @@
     owner: root
     group: root
     mode: "0640"
-    validate: "logrotate -d %s"
+    validate: "{{ __validate_ubuntu if ansible_facts.distribution == 'Ubuntu' else 'logrotate -d %s' }}"
+  vars:
+    # Checked alone, the file does not have the "su" of /etc/logrotate.conf, needed for /var/log on Ubuntu
+    __validate_ubuntu: >-
+      sh -c 'c=$(mktemp) && echo "su root adm" > "$c" && logrotate -d "$c" "$1"; r=$?; rm -f "$c"; exit "$r"' sh %s
   loop: "{{ logrotate_apps_conf }}"
   loop_control:
     label: "{{ item.name }}"
@@ -50,6 +54,7 @@
   notify: Force logrotate run
   tags: [logrotate_config]
 
+# On Ubuntu, systemd-tmpfiles gives it back to the syslog group at each boot (/usr/lib/tmpfiles.d/00rsyslog.conf)
 - name: Ensure /var/log has correct permissions and ownership
   ansible.builtin.file:
     path: /var/log
@@ -57,7 +62,9 @@
     group: root
     mode: "0755"
     state: directory
-  when: logrotate_var_log_perms_update | bool
+  when:
+    - logrotate_var_log_perms_update | bool
+    - ansible_facts.distribution != 'Ubuntu'
   tags: [logrotate_var_log_perms]
 
 - name: Configure cron.daily if not already

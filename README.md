@@ -75,7 +75,7 @@ See [variables](/defaults/main.yml) for the full list with raw defaults.
 
 | Variable | Default | Description |
 |----------|---------|--------------|
-| `logrotate_var_log_perms_update` | `false` | Enforce /var/log ownership (root:root) and mode 0755. Previously applied unconditionally on every run; now opt-in to avoid overwriting a custom /var/log setup managed outside this role. |
+| `logrotate_var_log_perms_update` | `false` | Enforce /var/log ownership (root:root) and mode 0755. No effect on Ubuntu, where systemd-tmpfiles gives it back to the `syslog` group at each boot. Previously applied unconditionally on every run; now opt-in to avoid overwriting a custom /var/log setup managed outside this role. |
 
 ### Forced rotation
 
@@ -91,6 +91,8 @@ No internal-only variables — vars/main.yml does not exist in this role.
 > logrotate_default_conf, logrotate_apps_conf, logrotate_var_log_perms_update and logrotate_execute are all independent and can be combined freely.
 >
 > Both the global config and each logrotate.d file are validated with `logrotate -d` (dry-run/debug mode) before being written — a syntax error is rejected by Ansible instead of silently producing a broken rotation rule.
+>
+> Ubuntu: `/var/log` is writable by the `syslog` group, and logrotate then refuses to rotate its files. The role adds `su root adm` to `/etc/logrotate.conf`, as in the default file of Ubuntu, unless `logrotate_default_conf` already has a `su` line.
 >
 > The logrotate.d files are written before the global config: its validation also reads /etc/logrotate.d, and a file shipped by a package can make it fail until the role replaces it.
 >

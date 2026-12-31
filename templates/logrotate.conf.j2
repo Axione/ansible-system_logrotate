@@ -1,3 +1,7 @@
 {{ ansible_managed | comment }}
 
+{# As the default file of Ubuntu: /var/log belongs to the syslog group, logrotate refuses to rotate anything in it without "su" #}
+{% if ansible_facts.distribution == 'Ubuntu' and logrotate_default_conf is not search('(?m)^\\s*su\\s') %}
+su root adm
+{% endif %}
 {{ logrotate_default_conf }}

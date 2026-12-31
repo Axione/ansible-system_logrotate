@@ -45,3 +45,25 @@
             weekly
           }
         mode: "0644"
+
+    # As at each boot of Ubuntu: nothing in /var/log can be rotated without "su"
+    - name: Create a log
+      ansible.builtin.copy:
+        dest: /var/log/molecule.log
+        content: "test"
+        mode: "0640"
+
+    - name: Create the syslog group
+      ansible.builtin.group:
+        name: syslog
+        system: true
+      when: ansible_facts.distribution == 'Ubuntu'
+
+    - name: Give /var/log to the syslog group
+      ansible.builtin.file:
+        path: /var/log
+        state: directory
+        owner: root
+        group: syslog
+        mode: "0775"
+      when: ansible_facts.distribution == 'Ubuntu'
